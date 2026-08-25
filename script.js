@@ -1,6 +1,7 @@
 let pendingUrl = '';
 let pendingRepo = '';
 let activeTag = 'all';
+let iframeLoadToken = 0;
 const ratings = JSON.parse(localStorage.getItem('osRatings') || '{}');
 
 function goto(url) {
@@ -11,13 +12,13 @@ function goto(url) {
 function toggleTheme() {
     document.body.classList.toggle('light');
     const icon = document.getElementById('themeIcon');
-    icon.textContent = document.body.classList.contains('light') ? '🌙' : '☀️';
+    icon.innerHTML = Icon(document.body.classList.contains('light') ? 'moon' : 'sun');
     localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark');
 }
 
 if (localStorage.getItem('theme') === 'light') {
     document.body.classList.add('light');
-    document.getElementById('themeIcon').textContent = '🌙';
+    document.getElementById('themeIcon').innerHTML = Icon('moon');
 }
 
 // === Normalize tags from ANY format ===
@@ -94,7 +95,7 @@ async function buildCards() {
         card.setAttribute('data-owner', os.owner || os.submitter_username || os.username || os.author || 'Unknown');
         card.setAttribute('data-tags', tagsStr);
 
-        const featuredBadge = os.featured ? '<div class="featured-badge">⭐ Featured</div>' : '';
+        const featuredBadge = os.featured ? `<div class="featured-badge icon-inline">${Icon('star', 'icon-sm')}Featured</div>` : '';
 
         card.innerHTML = `
             ${featuredBadge}
@@ -238,7 +239,7 @@ function renderStars(container, rating, cardName) {
     for (let i = 1; i <= 5; i++) {
         const star = document.createElement('span');
         star.className = 'star' + (i <= rating ? ' active' : '');
-        star.textContent = '★';
+        star.innerHTML = Icon('star', 'icon-sm');
         star.dataset.value = i;
 
         star.addEventListener('mouseenter', function () {
@@ -261,7 +262,7 @@ function renderStars(container, rating, cardName) {
 async function setRating(cardName, value) {
     const user = getCurrentUser();
     if (!user) {
-        alert('Please sign in to rate! 🌟');
+        alert('Please sign in to rate!');
         showAccountModal();
         return;
     }
@@ -343,7 +344,7 @@ async function loadAverageRating(cardName) {
 
             const countEl = card.querySelector('.rating-count');
             if (countEl) {
-                countEl.textContent = `⭐ ${avg.toFixed(1)} (${count} votes)`;
+                countEl.innerHTML = `<span class="icon-inline">${Icon('star', 'icon-sm')}${avg.toFixed(1)} (${count} votes)</span>`;
             }
         });
     } catch (err) {
@@ -435,6 +436,7 @@ function showLaunchModal(btn) {
     document.getElementById('modalTitle').textContent = 'Launching ' + name;
 
     const isFileProtocol = window.location.protocol === 'file:';
+    const previewLabel = document.querySelector('.preview-label');
 
     if (isFileProtocol) {
         document.getElementById('previewLoading').style.display = 'none';
@@ -442,43 +444,86 @@ function showLaunchModal(btn) {
         document.getElementById('previewUnavailable').style.display = 'block';
         document.getElementById('previewUnavailable').querySelector('p:last-child').textContent =
             'Preview not available in local mode. Click "Launch" to open in browser.';
-        document.querySelector('.preview-label').textContent = '⚠️ PREVIEW UNAVAILABLE (LOCAL MODE)';
-        document.querySelector('.preview-label').style.color = '#f1c40f';
+        previewLabel.innerHTML = Icon('alertTriangle', 'icon-sm') + ' PREVIEW UNAVAILABLE (LOCAL MODE)';
+        previewLabel.style.color = '#f1c40f';
     } else {
         document.getElementById('previewLoading').style.display = 'block';
         document.getElementById('modalIframe').style.display = 'none';
         document.getElementById('previewUnavailable').style.display = 'none';
 
         const iframe = document.getElementById('modalIframe');
-        iframe.src = url;
+        // Clear any previous frame first so a stale/blocked document from the
+        // last preview can't be mistaken for this one loading successfully.
+        iframe.src = 'about:blank';
+
+        const loadToken = ++iframeLoadToken;
+
+        // Give the browser a tick to settle on about:blank, then navigate.
+        setTimeout(() => {
+            if (loadToken !== iframeLoadToken) return;
+            iframe.src = url;
+        }, 30);
 
         setTimeout(() => {
+            if (loadToken !== iframeLoadToken) return;
             if (document.getElementById('previewLoading').style.display !== 'none') {
                 document.getElementById('previewLoading').style.display = 'none';
                 document.getElementById('previewUnavailable').style.display = 'block';
-                iframe.src = '';
+                iframe.src = 'about:blank';
                 iframe.style.display = 'none';
             }
-        }, 3000);
+        }, 4000);
     }
 
     document.getElementById('launchModal').classList.add('show');
 }
 
 function hideLaunchModal() {
+    iframeLoadToken++; // invalidate any pending load/timeout callbacks
     document.getElementById('launchModal').classList.remove('show');
-    document.getElementById('modalIframe').src = '';
+    document.getElementById('modalIframe').src = 'about:blank';
     document.getElementById('modalIframe').style.display = 'block';
     document.getElementById('previewLoading').style.display = 'none';
     document.getElementById('previewUnavailable').style.display = 'none';
-    document.querySelector('.preview-label').textContent = '🔴 LIVE PREVIEW';
-    document.querySelector('.preview-label').style.color = '';
+    const previewLabel = document.querySelector('.preview-label');
+    previewLabel.innerHTML = '<span class="status-dot"></span>LIVE PREVIEW';
+    previewLabel.style.color = '';
     pendingUrl = '';
 }
 
 document.getElementById('modalIframe').addEventListener('load', function () {
+    const iframe = this;
+    // Many sites that refuse to be embedded (X-Frame-Options / CSP
+    // frame-ancestors) still fire a 'load' event on the iframe — the browser
+    // just silently renders a blank document instead of erroring out. That
+    // blank document, unlike the real cross-origin page, is same-origin with
+    // us (it's effectively about:blank), so we CAN read its location. Use
+    // that as a signal that the embed was blocked rather than trusting
+    // 'load' alone, which is what previously left the preview looking like
+    // an empty box with no loading/unavailable message at all.
+    if (iframe.src === 'about:blank') return; // our own reset, ignore
+
+    let blocked = false;
+    try {
+        const href = iframe.contentWindow.location.href;
+        if (href === 'about:blank' || href === 'chrome-error://chromewebdata/') {
+            blocked = true;
+        }
+    } catch (err) {
+        // SecurityError means we successfully navigated to a cross-origin
+        // document — i.e. the embed actually worked.
+        blocked = false;
+    }
+
+    if (blocked) {
+        document.getElementById('previewLoading').style.display = 'none';
+        document.getElementById('previewUnavailable').style.display = 'block';
+        iframe.style.display = 'none';
+        return;
+    }
+
     document.getElementById('previewLoading').style.display = 'none';
-    this.style.display = 'block';
+    iframe.style.display = 'block';
     document.getElementById('previewUnavailable').style.display = 'none';
 });
 
@@ -633,7 +678,7 @@ function showSubmitModal() {
     if (!getCurrentUser()) {
         showAccountModal();
         const status = document.getElementById('signInStatus');
-        showStatus(status, 'error', '❌ Please create an account or sign in before submitting a project.');
+        showStatus(status, 'error', 'Please create an account or sign in before submitting a project.');
         return;
     }
 
@@ -658,7 +703,7 @@ async function submitProject(e) {
 
     const user = getCurrentUser();
     if (!user) {
-        showStatus(status, 'error', '❌ Please create an account or sign in before submitting a project.');
+        showStatus(status, 'error', 'Please create an account or sign in before submitting a project.');
         setTimeout(() => { hideSubmitModal(); showAccountModal(); }, 900);
         return;
     }
@@ -666,13 +711,13 @@ async function submitProject(e) {
     const website = document.getElementById('formWebsite').value.trim();
     if (website) {
         console.warn('Spam detected: honeypot field filled');
-        showStatus(status, 'error', '❌ Spam detected. Please do not fill hidden fields.');
+        showStatus(status, 'error', 'Spam detected. Please do not fill hidden fields.');
         return;
     }
 
     const verify = document.getElementById('formVerify').value.trim();
     if (parseInt(verify) !== verifyAnswer) {
-        showStatus(status, 'error', '❌ Verification failed. Please answer the math question correctly.');
+        showStatus(status, 'error', 'Verification failed. Please answer the math question correctly.');
         return;
     }
 
@@ -690,12 +735,12 @@ async function submitProject(e) {
         const parts    = urlObj.pathname.split('/').filter(p => p.length > 0);
         if (parts.length >= 2) { author = parts[0]; repo = parts[1]; }
     } catch (e) {
-        showStatus(status, 'error', '❌ Invalid repository URL format.');
+        showStatus(status, 'error', 'Invalid repository URL format.');
         return;
     }
 
     if (repoProvider === 'github') {
-        showStatus(status, 'processing', '⏳ Verifying GitHub repository...');
+        showStatus(status, 'processing', 'Verifying GitHub repository...');
         try {
             const ghResponse = await fetch(
                 `https://api.github.com/repos/${encodeURIComponent(author)}/${encodeURIComponent(repo)}`,
@@ -703,10 +748,10 @@ async function submitProject(e) {
             );
             if (!ghResponse.ok) {
                 if (ghResponse.status === 404) {
-                    showStatus(status, 'error', '❌ GitHub repository not found. Please verify the URL is correct and public.');
+                    showStatus(status, 'error', 'GitHub repository not found. Please verify the URL is correct and public.');
                     return;
                 } else if (ghResponse.status !== 403) {
-                    showStatus(status, 'error', '❌ GitHub verification failed (HTTP ' + ghResponse.status + '). Please try again.');
+                    showStatus(status, 'error', 'GitHub verification failed (HTTP ' + ghResponse.status + '). Please try again.');
                     return;
                 }
             }
@@ -735,7 +780,7 @@ async function submitProject(e) {
     if (repoProvider === 'github') {
         const githubRegex = /^https?:\/\/github\.com\/[^/]+\/[^/]+/;
         if (!githubRegex.test(repoUrl)) {
-            showStatus(status, 'error', '❌ Invalid GitHub URL format. Expected: https://github.com/username/repo');
+            showStatus(status, 'error', 'Invalid GitHub URL format. Expected: https://github.com/username/repo');
             return;
         }
     }
@@ -783,12 +828,12 @@ async function submitProject(e) {
         const { data, error } = await window.supabase.from('projects').insert([payload]);
         if (error) throw error;
 
-        showStatus(status, 'success', '✅ Project submitted successfully! It will appear after review.');
+        showStatus(status, 'success', 'Project submitted successfully! It will appear after review.');
         document.getElementById('submitForm').reset();
         setTimeout(() => hideSubmitModal(), 2000);
     } catch (err) {
         console.error('Submit error:', err);
-        showStatus(status, 'error', '❌ ' + (err.message || 'Submission failed. Please try again later.'));
+        showStatus(status, 'error', err.message || 'Submission failed. Please try again later.');
     }
 }
 
@@ -823,7 +868,7 @@ function getInitials(username) {
 
 async function updateAuthUI() {
     if (!window.supabase) {
-        document.getElementById('accountStatusText').textContent = '⚠️ Supabase not configured';
+        document.getElementById('accountStatusText').textContent = 'Supabase not configured';
         document.getElementById('authForms').style.display = 'none';
         document.getElementById('loggedInView').style.display = 'none';
         return;
@@ -844,7 +889,7 @@ async function updateAuthUI() {
 
         document.getElementById('userName').textContent = user.username;
         document.getElementById('userBio').textContent = user.bio || 'No bio yet';
-        document.getElementById('userColor').textContent = '🎨 Color: ' + user.color;
+        document.getElementById('userColor').textContent = 'Color: ' + user.color;
         document.getElementById('accountStatusText').textContent = 'Signed in as ' + user.username;
 
         if (isAdmin(user)) {
@@ -870,18 +915,18 @@ async function signIn(e) {
     const username = document.getElementById('signInUsername').value.trim();
     const password = document.getElementById('signInPassword').value;
 
-    if (!window.supabase) { showStatus(status, 'error', '❌ Supabase not configured.'); return; }
+    if (!window.supabase) { showStatus(status, 'error', 'Supabase not configured.'); return; }
 
     try {
         const result = await callRPC('signin', { p_username: username, p_password: password });
-        if (!result.success) { showStatus(status, 'error', '❌ ' + result.error); return; }
+        if (!result.success) { showStatus(status, 'error', result.error); return; }
 
         saveUserSession(result.user);
-        showStatus(status, 'success', '✅ Welcome back, ' + result.user.username + '!');
+        showStatus(status, 'success', 'Welcome back, ' + result.user.username + '!');
         setTimeout(() => { hideAccountModal(); updateAccountIcon(true); window.location.reload(); }, 800);
     } catch (err) {
         console.error('Sign in error:', err);
-        showStatus(status, 'error', '❌ ' + formatSupabaseError(err, 'Sign in failed.'));
+        showStatus(status, 'error', formatSupabaseError(err, 'Sign in failed.'));
     }
 }
 
@@ -899,20 +944,20 @@ async function signUp(e) {
     const username = document.getElementById('signUpUsername').value.trim();
     const password = document.getElementById('signUpPassword').value;
 
-    if (!window.supabase) { showStatus(status, 'error', '❌ Supabase not configured.'); return; }
-    if (password.length < 6) { showStatus(status, 'error', '❌ Password must be at least 6 characters.'); return; }
-    if (username.length < 3) { showStatus(status, 'error', '❌ Username must be at least 3 characters.'); return; }
+    if (!window.supabase) { showStatus(status, 'error', 'Supabase not configured.'); return; }
+    if (password.length < 6) { showStatus(status, 'error', 'Password must be at least 6 characters.'); return; }
+    if (username.length < 3) { showStatus(status, 'error', 'Username must be at least 3 characters.'); return; }
 
     try {
         const result = await callRPC('signup', { p_username: username, p_password: password });
-        if (!result.success) { showStatus(status, 'error', '❌ ' + result.error); return; }
+        if (!result.success) { showStatus(status, 'error', result.error); return; }
 
         saveUserSession(result.user);
-        showStatus(status, 'success', '✅ Welcome, ' + result.user.username + '!');
+        showStatus(status, 'success', 'Welcome, ' + result.user.username + '!');
         setTimeout(() => { hideAccountModal(); updateAccountIcon(true); window.location.reload(); }, 800);
     } catch (err) {
         console.error('Sign up error:', err);
-        showStatus(status, 'error', '❌ ' + formatSupabaseError(err, 'Account creation failed.'));
+        showStatus(status, 'error', formatSupabaseError(err, 'Account creation failed.'));
     }
 }
 
@@ -926,13 +971,13 @@ async function signOut() {
 function togglePassword(inputId, toggleEl) {
     const input = document.getElementById(inputId);
     if (!input) return;
-    if (input.type === 'password') { input.type = 'text'; toggleEl.textContent = '👁️‍🗨️'; }
-    else { input.type = 'password'; toggleEl.textContent = '👁️'; }
+    if (input.type === 'password') { input.type = 'text'; toggleEl.innerHTML = Icon('eyeOff', 'icon-sm'); }
+    else { input.type = 'password'; toggleEl.innerHTML = Icon('eye', 'icon-sm'); }
 }
 
 function updateAccountIcon(isLoggedIn) {
     const icon = document.getElementById('accountIcon');
-    if (icon) icon.textContent = isLoggedIn ? '✅' : '👤';
+    if (icon) icon.innerHTML = Icon('user');
 }
 
 // === Edit Profile ===
@@ -995,21 +1040,21 @@ async function saveProfile() {
     status.style.display = 'none';
 
     const user = getCurrentUser();
-    if (!user) { showStatus(status, 'error', '❌ You must be signed in to edit your profile.'); return; }
+    if (!user) { showStatus(status, 'error', 'You must be signed in to edit your profile.'); return; }
 
     const bio             = document.getElementById('editProfileBio').value.trim();
     const color           = document.getElementById('editProfileColor').value;
     const newPassword     = document.getElementById('editProfilePassword').value;
     const confirmPassword = document.getElementById('editProfilePasswordConfirm').value;
 
-    if (bio.length > 160) { showStatus(status, 'error', '❌ Bio must be 160 characters or less.'); return; }
+    if (bio.length > 160) { showStatus(status, 'error', 'Bio must be 160 characters or less.'); return; }
 
     if (newPassword || confirmPassword) {
-        if (newPassword.length < 6) { showStatus(status, 'error', '❌ New password must be at least 6 characters.'); return; }
-        if (newPassword !== confirmPassword) { showStatus(status, 'error', '❌ Passwords do not match.'); return; }
+        if (newPassword.length < 6) { showStatus(status, 'error', 'New password must be at least 6 characters.'); return; }
+        if (newPassword !== confirmPassword) { showStatus(status, 'error', 'Passwords do not match.'); return; }
     }
 
-    showStatus(status, 'processing', '⏳ Saving changes...');
+    showStatus(status, 'processing', 'Saving changes...');
 
     try {
         const profileResult = await callRPC('update_profile', {
@@ -1019,14 +1064,14 @@ async function saveProfile() {
         });
 
         if (!profileResult.success) {
-            showStatus(status, 'error', '❌ ' + (profileResult.error || 'Failed to update profile.'));
+            showStatus(status, 'error', profileResult.error || 'Failed to update profile.');
             return;
         }
 
         if (newPassword) {
             const currentPassword = prompt('Please enter your current password to change it:');
             if (!currentPassword) {
-                showStatus(status, 'error', '❌ Current password is required to set a new password.');
+                showStatus(status, 'error', 'Current password is required to set a new password.');
                 return;
             }
 
@@ -1037,18 +1082,18 @@ async function saveProfile() {
             });
 
             if (!passwordResult.success) {
-                showStatus(status, 'error', '❌ ' + (passwordResult.error || 'Failed to change password.'));
+                showStatus(status, 'error', passwordResult.error || 'Failed to change password.');
                 return;
             }
         }
 
         saveUserSession(profileResult.user);
         updateAuthUI();
-        showStatus(status, 'success', '✅ Profile updated successfully!');
+        showStatus(status, 'success', 'Profile updated successfully!');
         setTimeout(() => { hideEditProfileModal(); window.location.reload(); }, 1000);
     } catch (err) {
         console.error('Save profile error:', err);
-        showStatus(status, 'error', '❌ ' + formatSupabaseError(err, 'Failed to save profile.'));
+        showStatus(status, 'error', formatSupabaseError(err, 'Failed to save profile.'));
     }
 }
 
@@ -1115,7 +1160,7 @@ async function fetchPendingProjects() {
                         <img src="${p.icon}" style="width:32px; height:32px; border-radius:50%; object-fit:cover;" onerror="this.src='images/placeholder.png'">
                         <div>
                             <strong style="color:var(--text);">${p.name}</strong><br>
-                            <a href="${p.url}" target="_blank" style="font-size:11px; color:var(--accent); text-decoration:none;">View website ↗</a>
+                            <a href="${p.url}" target="_blank" class="icon-inline" style="font-size:11px; color:var(--accent); text-decoration:none;">View website${Icon('externalLink', 'icon-sm')}</a>
                         </div>
                     </div>
                 </td>
@@ -1131,7 +1176,7 @@ async function fetchPendingProjects() {
         });
     } catch (err) {
         console.error('Error fetching pending list:', err);
-        listContainer.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#e74c3c; padding: 20px;">❌ Failed to load data: ${err.message}</td></tr>`;
+        listContainer.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#e74c3c; padding: 20px;">Failed to load data: ${err.message}</td></tr>`;
     }
 }
 
@@ -1157,8 +1202,8 @@ async function fetchAllProjects() {
         listContainer.innerHTML = '';
         data.forEach(p => {
             const statusBadge = p.status === 'approved'
-                ? '<span style="color:#2ecc71; font-weight:bold;">✅ Approved</span>'
-                : '<span style="color:#f39c12; font-weight:bold;">⏳ Pending</span>';
+                ? '<span style="color:#2ecc71; font-weight:bold;">Approved</span>'
+                : '<span style="color:#f39c12; font-weight:bold;">Pending</span>';
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
@@ -1167,7 +1212,7 @@ async function fetchAllProjects() {
                         <img src="${p.icon}" style="width:32px; height:32px; border-radius:50%; object-fit:cover;" onerror="this.src='images/placeholder.png'">
                         <div>
                             <strong style="color:var(--text);">${p.name}</strong><br>
-                            <a href="${p.url}" target="_blank" style="font-size:11px; color:var(--accent); text-decoration:none;">View website ↗</a>
+                            <a href="${p.url}" target="_blank" class="icon-inline" style="font-size:11px; color:var(--accent); text-decoration:none;">View website${Icon('externalLink', 'icon-sm')}</a>
                         </div>
                     </div>
                 </td>
@@ -1175,15 +1220,15 @@ async function fetchAllProjects() {
                 <td>${statusBadge}</td>
                 <td>
                     <div class="admin-action-btns">
-                        <button class="admin-btn admin-btn-edit" onclick="editProject('${p.id}')">✏️ Edit</button>
-                        <button class="admin-btn admin-btn-delete" onclick="deleteProject('${p.id}')">🗑️ Delete</button>
+                        <button class="admin-btn admin-btn-edit icon-inline" onclick="editProject('${p.id}')">${Icon('edit', 'icon-sm')}Edit</button>
+                        <button class="admin-btn admin-btn-delete icon-inline" onclick="deleteProject('${p.id}')">${Icon('trash', 'icon-sm')}Delete</button>
                     </div>
                 </td>`;
             listContainer.appendChild(tr);
         });
     } catch (err) {
         console.error('Error fetching all projects:', err);
-        listContainer.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#e74c3c; padding: 20px;">❌ Failed to load data: ${err.message}</td></tr>`;
+        listContainer.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#e74c3c; padding: 20px;">Failed to load data: ${err.message}</td></tr>`;
     }
 }
 
@@ -1277,28 +1322,28 @@ async function saveEditProject() {
     try {
         const { error } = await window.supabase.from('projects').update(payload).eq('id', id);
         if (error) throw error;
-        alert('✅ Project updated successfully!');
+        alert('Project updated successfully!');
         hideEditModal();
         fetchAllProjects();
         buildCards();
     } catch (err) {
         console.error('Error updating:', err);
-        alert('❌ Error updating: ' + err.message);
+        alert('Error updating: ' + err.message);
     }
 }
 
 async function deleteProject(id) {
-    if (!confirm('⚠️ Are you sure you want to PERMANENTLY DELETE this project? This action cannot be undone!')) return;
+    if (!confirm('Are you sure you want to PERMANENTLY DELETE this project? This action cannot be undone!')) return;
     if (!window.supabase) return;
     try {
         const { error } = await window.supabase.from('projects').delete().eq('id', id);
         if (error) throw error;
-        alert('✅ Project deleted successfully!');
+        alert('Project deleted successfully!');
         fetchAllProjects();
         buildCards();
     } catch (err) {
         console.error('Error deleting:', err);
-        alert('❌ Error deleting: ' + err.message);
+        alert('Error deleting: ' + err.message);
     }
 }
 
@@ -1342,7 +1387,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const user = getCurrentUser();
     updateAccountIcon(!!user);
     if (user) {
-        console.log('👤 User session restored:', user.username);
+        console.log('User session restored:', user.username);
         setTimeout(() => {
             updateAuthUI();
             if (typeof initWebCoin === 'function') initWebCoin();

@@ -46,7 +46,7 @@ async function earnCoins(amount, reason, metadata) {
         if (result && result.success) {
             cachedCoins = result;
             updateCoinUI();
-            showCoinToast(`+${amount} 🪙`);
+            showCoinToast(`+${amount} coins`);
         }
         return result;
     } catch (err) {
@@ -68,9 +68,9 @@ async function spendCoins(amount, reason, metadata) {
         if (result && result.success) {
             cachedCoins = result;
             updateCoinUI();
-            showCoinToast(`-${amount} 🪙`);
+            showCoinToast(`-${amount} coins`);
         } else if (result) {
-            alert(`❌ Not enough coins! You need ${amount} but have ${result.balance || 0}.`);
+            alert(`Not enough coins! You need ${amount} but have ${result.balance || 0}.`);
         }
         return result;
     } catch (err) {
@@ -93,9 +93,9 @@ async function claimDailyLogin() {
             updateCoinUI();
             localStorage.setItem('webcoin_daily', new Date().toDateString());
             updateDailyLoginBtns(true);
-            showCoinToast('+2 🪙 Daily login bonus!');
+            showCoinToast('+2 coins - Daily login bonus!');
         } else if (result) {
-            showCoinToast('📅 Already claimed today');
+            showCoinToast('Already claimed today');
             updateDailyLoginBtns(true);
         }
     } catch (err) {
@@ -108,12 +108,12 @@ function updateDailyLoginBtns(claimed) {
         const btn = document.getElementById(id);
         if (!btn) return;
         if (claimed) {
-            btn.textContent = '✅ Daily Login Claimed';
+            btn.innerHTML = '<span class="icon-inline">' + Icon('checkCircle', 'icon-sm') + 'Daily Login Claimed</span>';
             btn.disabled = true;
             btn.style.opacity = '0.5';
             btn.style.cursor = 'not-allowed';
         } else {
-            btn.textContent = '📅 Daily Login (+2 🪙)';
+            btn.innerHTML = '<span class="icon-inline">' + Icon('calendar', 'icon-sm') + 'Daily Login (+2 coins)</span>';
             btn.disabled = false;
             btn.style.opacity = '1';
             btn.style.cursor = 'pointer';
@@ -128,17 +128,17 @@ function updateDailyLoginBtns(claimed) {
 async function boostProject(projectId) {
     const user = getCurrentUser();
     if (!user) { alert('Please sign in first.'); return; }
-    if (!confirm(`🚀 Boost this project for ${COIN.BOOST_COST} coins? It will be featured on top for 24h.`)) return;
+    if (!confirm(`Boost this project for ${COIN.BOOST_COST} coins? It will be featured on top for 24h.`)) return;
 
     const result = await spendCoins(COIN.BOOST_COST, 'boost_project', { project_id: projectId });
     if (result && result.success && window.supabase) {
         try {
             await window.supabase.from('projects').update({ featured: true }).eq('id', projectId);
-            alert('🚀 Project boosted to the top!');
+            alert('Project boosted to the top!');
             buildCards();
         } catch (err) {
             console.error('Boost update failed:', err);
-            alert('⚠️ Coins spent but boost failed. Try again.');
+            alert('Coins spent but boost failed. Try again.');
         }
     }
 }
@@ -146,7 +146,7 @@ async function boostProject(projectId) {
 async function unlockBadge(badgeName) {
     const user = getCurrentUser();
     if (!user) { alert('Please sign in first.'); return; }
-    if (!confirm(`🎨 Unlock "${badgeName}" badge for ${COIN.BADGE_COST} coins?`)) return;
+    if (!confirm(`Unlock "${badgeName}" badge for ${COIN.BADGE_COST} coins?`)) return;
 
     const spend = await spendCoins(COIN.BADGE_COST, 'unlock_badge', { badge: badgeName });
     if (!spend || !spend.success) return;
@@ -154,10 +154,10 @@ async function unlockBadge(badgeName) {
     if (window.supabase) {
         try {
             await callRPC('unlock_badge', { p_user_id: user.id, p_badge: badgeName });
-            alert(`🎨 Badge "${badgeName}" unlocked! It will show on your profile soon.`);
+            alert(`Badge "${badgeName}" unlocked! It will show on your profile soon.`);
         } catch (err) {
             console.warn('Badge save failed:', err);
-            alert('🎨 Badge unlocked (server save pending).');
+            alert('Badge unlocked (server save pending).');
         }
     }
 }
@@ -165,17 +165,17 @@ async function unlockBadge(badgeName) {
 async function buyFeaturedSlot(projectId, projectName) {
     const user = getCurrentUser();
     if (!user) { alert('Please sign in first.'); return; }
-    if (!confirm(`⭐ Purchase featured slot for "${projectName || projectId}"? Cost: ${COIN.FEATURED_COST} coins (7 days).`)) return;
+    if (!confirm(`Purchase featured slot for "${projectName || projectId}"? Cost: ${COIN.FEATURED_COST} coins (7 days).`)) return;
 
     const result = await spendCoins(COIN.FEATURED_COST, 'featured_slot', { project_id: projectId });
     if (result && result.success && window.supabase) {
         try {
             await window.supabase.from('projects').update({ featured: true }).eq('id', projectId);
-            alert('⭐ Project is now featured!');
+            alert('Project is now featured!');
             buildCards();
         } catch (err) {
             console.error('Featured slot update failed:', err);
-            alert('⚠️ Coins spent but featured slot setup failed. Try again.');
+            alert('Coins spent but featured slot setup failed. Try again.');
         }
     }
 }
@@ -186,9 +186,9 @@ async function buyFeaturedSlot(projectId, projectName) {
 
 function updateCoinUI() {
     const selectors = {
-        coinBalance:       el => { el.textContent = (cachedCoins?.balance ?? 0) + ' 🪙'; },
-        coinBalanceInline: el => { el.textContent = '🪙 ' + (cachedCoins?.balance ?? 0) + ' coins'; },
-        webCoinBalance:    el => { el.textContent = (cachedCoins?.balance ?? 0) + ' 🪙'; }
+        coinBalance:       el => { el.innerHTML = Icon('coin', 'icon-sm') + (cachedCoins?.balance ?? 0); },
+        coinBalanceInline: el => { el.innerHTML = Icon('coin', 'icon-sm') + ' ' + (cachedCoins?.balance ?? 0) + ' coins'; },
+        webCoinBalance:    el => { el.innerHTML = (cachedCoins?.balance ?? 0) + ' ' + Icon('coin', 'icon-sm'); }
     };
     for (const [id, fn] of Object.entries(selectors)) {
         const el = document.getElementById(id);
@@ -273,13 +273,14 @@ async function renderLeaderboard() {
         return;
     }
 
-    const medals = ['🥇', '🥈', '🥉'];
     list.innerHTML = data.map(entry => {
-        const icon = entry.rank <= 3 ? medals[entry.rank - 1] : '#' + entry.rank;
+        const rankHtml = entry.rank <= 3
+            ? `<span class="rank-badge rank-${entry.rank}">${entry.rank}</span>`
+            : `<span class="rank-badge">#${entry.rank}</span>`;
         return `<div class="lb-row">
-            <span class="lb-rank">${icon}</span>
+            <span class="lb-rank">${rankHtml}</span>
             <span class="lb-name">${entry.username}</span>
-            <span class="lb-coins">${entry.balance} 🪙</span>
+            <span class="lb-coins icon-inline">${entry.balance}${Icon('coin', 'icon-sm')}</span>
         </div>`;
     }).join('');
 }

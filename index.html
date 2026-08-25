@@ -7,25 +7,26 @@
     <title>Web OS Cards</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="icons.js"></script>
 </head>
 
 <body>
     <div class="theme-toggle" onclick="toggleTheme()">
-        <span id="themeIcon">☀️</span>
+        <span id="themeIcon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4l1.4-1.4M17 7l1.4-1.4"/></svg></span>
     </div>
 
     <div class="account-toggle" onclick="showAccountModal()">
-        <span id="accountIcon">👤</span>
+        <span id="accountIcon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20a7 7 0 0 1 14 0"/><circle cx="12" cy="8" r="4"/></svg></span>
     </div>
 
     <!-- Admin Badge & Control Panel Trigger -->
     <div class="admin-badge" id="adminBadge" onclick="showAdminModal()" style="display: none;">
-        <span>⚙️ Admin Panel</span>
+        <span class="icon-inline"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V19a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 17.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Admin Panel</span>
     </div>
 
     <!-- Coin Display -->
     <div class="coin-display" id="coinDisplay" onclick="showWebCoinModal()" title="WebCoin">
-        <span id="coinBalance">0 🪙</span>
+        <span id="coinBalance" class="icon-inline"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg>0</span>
     </div>
 
     <!-- Coin Toast Notification -->
@@ -36,7 +37,7 @@
         <div class="hero-banner-glow"></div>
         <div class="hero-banner-layout">
             <div class="hero-sidebar">
-                <div class="hero-app-icon">🌐</div>
+                <div class="hero-app-icon"><svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg></div>
                 <h1 class="hero-title">Web OS</h1>
                 <p class="hero-subtitle">Built with Web OS - Web operating system for every platform, every device</p>
                 <button class="hero-btn hero-btn-primary" onclick="window.scrollTo({top: document.getElementById('cardsGrid').offsetTop - 20, behavior: 'smooth'})">
@@ -47,10 +48,10 @@
                 <div class="hero-preview-card">
                     <div class="hero-preview-images">
                         <div class="hero-preview-img hero-preview-img-main">
-                            <div class="hero-preview-placeholder">💻</div>
+                            <div class="hero-preview-placeholder"><svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 20h8M12 17v3"/></svg></div>
                         </div>
                         <div class="hero-preview-img hero-preview-img-sec">
-                            <div class="hero-preview-placeholder">📱</div>
+                            <div class="hero-preview-placeholder"><svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
                         </div>
                     </div>
                     <div class="hero-preview-caption">Web version of all OS · Every platform, one browser</div>
@@ -77,7 +78,7 @@
             <p>
                 <button type="button" class="footer-link-btn" onclick="showSubmitModal()">Submit Project</button>
                 <span class="footer-sep">•</span>
-                <button type="button" class="footer-link-btn" onclick="showWebCoinModal()">🪙 WebCoin</button>
+                <button type="button" class="footer-link-btn icon-inline" onclick="showWebCoinModal()"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg>WebCoin</button>
                 <span class="footer-sep">•</span>
                 <button type="button" class="footer-link-btn" onclick="showLicenseModal()">HOSL-1.3 License</button>
             </p>
@@ -98,14 +99,14 @@
                 </div>
             </div>
             <div class="preview-header">
-                <span class="preview-label">🔴 LIVE PREVIEW</span>
+                <span class="preview-label"><span class="status-dot"></span>LIVE PREVIEW</span>
             </div>
             <div class="modal-preview">
-                <iframe id="modalIframe" src="" sandbox="allow-scripts allow-forms" loading="lazy"></iframe>
+                <iframe id="modalIframe" src="about:blank" sandbox="allow-scripts allow-forms" loading="lazy"></iframe>
                 <div class="preview-loading" id="previewLoading">Loading preview...</div>
                 <div class="preview-unavailable" id="previewUnavailable"
                     style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--text-muted);">
-                    <p style="font-size: 48px; margin-bottom: 10px;">⚠️</p>
+                    <p style="margin-bottom: 10px;"><svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></p>
                     <p>Preview unavailable</p>
                     <p style="font-size: 12px; margin-top: 5px;">The website may block embedding</p>
                 </div>
@@ -184,7 +185,7 @@
     <div class="modal-overlay" id="submitModal">
         <div class="modal-content modal-form">
             <button class="modal-close" onclick="hideSubmitModal()">&times;</button>
-            <h2 class="form-title">📦 Submit Your Web OS</h2>
+            <h2 class="form-title icon-inline"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v9l9 5 9-5V8"/><path d="M12 13v9"/></svg>Submit Your Web OS</h2>
             <p class="form-subtitle">Fill in the details below to add your project to the collection.</p>
             <form id="submitForm" onsubmit="submitProject(event)">
                 <!-- Anti-spam honeypot field (hidden from users) -->
@@ -356,7 +357,7 @@
     <div class="modal-overlay" id="accountModal">
         <div class="modal-content modal-sm">
             <button class="modal-close" onclick="hideAccountModal()">&times;</button>
-            <h2 class="form-title">👤 Account</h2>
+            <h2 class="form-title icon-inline"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20a7 7 0 0 1 14 0"/><circle cx="12" cy="8" r="4"/></svg>Account</h2>
             <p class="form-subtitle" id="accountStatusText">Sign in or create an account</p>
 
             <div id="authForms">
@@ -374,7 +375,7 @@
                                 <input type="password" id="signInPassword" required placeholder="••••••••"
                                     minlength="6">
                                 <span class="password-toggle"
-                                    onclick="togglePassword('signInPassword', this)">👁️</span>
+                                    onclick="togglePassword('signInPassword', this)"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
                             </div>
                         </div>
                     </div>
@@ -401,7 +402,7 @@
                                 <input type="password" id="signUpPassword" required placeholder="••••••••"
                                     minlength="6">
                                 <span class="password-toggle"
-                                    onclick="togglePassword('signUpPassword', this)">👁️</span>
+                                    onclick="togglePassword('signUpPassword', this)"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
                             </div>
                         </div>
                     </div>
@@ -426,8 +427,7 @@
                 </div>
                 <div id="adminQuickActions"
                     style="display: none; margin: 15px 0; padding: 10px; border-radius: 8px; background: rgba(233, 69, 96, 0.1); border: 1px solid var(--accent);">
-                    <p style="color: var(--accent); font-size: 12px; font-weight: bold; margin-bottom: 8px;">🛡️ ADMIN
-                        ACTIONS</p>
+                    <p class="icon-inline" style="color: var(--accent); font-size: 12px; font-weight: bold; margin-bottom: 8px;"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>ADMIN ACTIONS</p>
                     <button type="button" class="modal-btn modal-btn-launch"
                         style="padding: 6px 12px; font-size: 11px; background: var(--accent);"
                         onclick="openAdminApprovalPanel()">Manage Submissions</button>
@@ -435,14 +435,14 @@
 
                 <!-- WebCoin Stats & Daily Login -->
                 <div class="profile-stats">
-                    <p id="coinBalanceInline" class="coin-inline">🪙 0 coins</p>
-                    <button type="button" class="btn-daily-login" onclick="claimDailyLogin()" id="dailyLoginBtn">📅 Daily Login (+2 🪙)</button>
+                    <p id="coinBalanceInline" class="coin-inline icon-inline"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg>0 coins</p>
+                    <button type="button" class="btn-daily-login icon-inline" onclick="claimDailyLogin()" id="dailyLoginBtn"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Daily Login (+2 coins)</button>
                 </div>
 
                 <!-- Modal Buttons -->
                 <div class="modal-buttons" style="margin-top: 15px; flex-wrap: wrap;">
                     <button type="button" class="modal-btn modal-btn-cancel" onclick="hideAccountModal()">Close</button>
-                    <button type="button" class="modal-btn modal-btn-edit-profile" onclick="showEditProfileModal()">✏️ Edit Profile</button>
+                    <button type="button" class="modal-btn modal-btn-edit-profile icon-inline" onclick="showEditProfileModal()"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L17 3z"/></svg>Edit Profile</button>
                     <button type="button" class="modal-btn modal-btn-launch" onclick="signOut()">Sign Out</button>
                 </div>
             </div>
@@ -453,42 +453,42 @@
     <div class="modal-overlay" id="webCoinModal">
         <div class="modal-content modal-lg" style="max-width: 550px; text-align: center;">
             <button class="modal-close" onclick="hideWebCoinModal()">&times;</button>
-            <h2 class="form-title">🪙 WebCoin</h2>
+            <h2 class="form-title icon-inline"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg>WebCoin</h2>
             <p class="form-subtitle">Virtual currency for the Web-OS Community</p>
 
             <div class="webcoin-balance" id="webCoinBalanceWrap">
-                <div class="wcb-amount" id="webCoinBalance">0 🪙</div>
+                <div class="wcb-amount icon-inline" id="webCoinBalance">0<svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg></div>
                 <div class="wcb-label">Your Balance</div>
             </div>
 
             <div class="webcoin-section">
                 <div class="webcoin-row">
-                    <span>📅 Daily Check-in</span>
-                    <button type="button" class="modal-btn modal-btn-launch" onclick="claimDailyLogin()" id="dailyLoginBtn2" style="padding: 6px 16px; font-size: 12px;">📅 Daily Login (+2 🪙)</button>
+                    <span class="icon-inline"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Daily Check-in</span>
+                    <button type="button" class="modal-btn modal-btn-launch icon-inline" onclick="claimDailyLogin()" id="dailyLoginBtn2" style="padding: 6px 16px; font-size: 12px;"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Daily Login (+2 coins)</button>
                 </div>
             </div>
 
             <div class="webcoin-section">
-                <h3 class="wcs-title">💰 How to Earn</h3>
+                <h3 class="wcs-title">How to Earn</h3>
                 <div class="webcoin-grid">
-                    <div class="wci-item"><span>⭐</span> Rate a project <b>+5 🪙</b></div>
-                    <div class="wci-item"><span>📤</span> Submit & get approved <b>+50 🪙</b></div>
-                    <div class="wci-item"><span>🔥</span> Your project gets rated <b>+10/star 🪙</b></div>
-                    <div class="wci-item"><span>📅</span> Daily login <b>+2 🪙</b></div>
+                    <div class="wci-item"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.1 1.4-6.3-4.8-4.3 6.4-.6z"/></svg>Rate a project <b class="icon-inline">+5<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg></b></div>
+                    <div class="wci-item"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v9l9 5 9-5V8"/><path d="M12 13v9"/></svg>Submit &amp; get approved <b class="icon-inline">+50<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg></b></div>
+                    <div class="wci-item"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 6-3 6-6.5 0-3-2-5-3-7 0 2-1 3-2 3-1.5 0-2-2-1-4-3 1.5-6 5-6 8.5C6 19 8 22 12 22z"/></svg>Your project gets rated <b class="icon-inline">+10/star<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg></b></div>
+                    <div class="wci-item"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Daily login <b class="icon-inline">+2<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg></b></div>
                 </div>
             </div>
 
             <div class="webcoin-section">
-                <h3 class="wcs-title">🛍️ Spend Coins</h3>
+                <h3 class="wcs-title">Spend Coins</h3>
                 <div class="webcoin-grid">
-                    <div class="wci-item"><span>🚀</span> Boost project <b>100 🪙</b></div>
-                    <div class="wci-item"><span>🎨</span> Unlock badge <b>200 🪙</b></div>
-                    <div class="wci-item"><span>⭐</span> Featured slot <b>500 🪙</b></div>
+                    <div class="wci-item"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>Boost project <b class="icon-inline">100<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg></b></div>
+                    <div class="wci-item"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 0-18 8 8 0 0 1 8 8c0 2.2-1.8 4-4 4h-1.6c-1 0-1.8.8-1.8 1.8 0 .5.2.9.5 1.2.3.3.5.7.5 1.2 0 1-.8 1.8-1.8 1.8z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="11" cy="7" r="1.2"/><circle cx="15.5" cy="8.5" r="1.2"/></svg>Unlock badge <b class="icon-inline">200<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg></b></div>
+                    <div class="wci-item"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.1 1.4-6.3-4.8-4.3 6.4-.6z"/></svg>Featured slot <b class="icon-inline">500<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 8v8"/></svg></b></div>
                 </div>
             </div>
 
             <div class="webcoin-section">
-                <h3 class="wcs-title">🏆 Leaderboard</h3>
+                <h3 class="wcs-title icon-inline"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0V4z"/><path d="M7 5H4v1a3 3 0 0 0 3 3"/><path d="M17 5h3v1a3 3 0 0 1-3 3"/><path d="M10 16h4l.5 4h-5z"/><path d="M9 20h6"/></svg>Leaderboard</h3>
                 <div id="leaderboardList" style="color: var(--text-secondary);">Loading...</div>
             </div>
         </div>
@@ -498,7 +498,7 @@
     <div class="modal-overlay" id="editProfileModal">
         <div class="modal-content modal-sm">
             <button class="modal-close" onclick="hideEditProfileModal()">&times;</button>
-            <h2 class="form-title">✏️ Edit Profile</h2>
+            <h2 class="form-title icon-inline"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L17 3z"/></svg>Edit Profile</h2>
             <p class="form-subtitle">Update your public profile information.</p>
 
             <div class="form-grid">
@@ -534,11 +534,11 @@
                     <label>Change Password <span style="font-weight:400; color:var(--text-muted); font-size:12px;">(leave blank to keep current)</span></label>
                     <div class="password-wrapper" style="margin-bottom: 10px;">
                         <input type="password" id="editProfilePassword" placeholder="New password" minlength="6">
-                        <span class="password-toggle" onclick="togglePassword('editProfilePassword', this)">👁️</span>
+                        <span class="password-toggle" onclick="togglePassword('editProfilePassword', this)"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
                     </div>
                     <div class="password-wrapper">
                         <input type="password" id="editProfilePasswordConfirm" placeholder="Confirm new password" minlength="6">
-                        <span class="password-toggle" onclick="togglePassword('editProfilePasswordConfirm', this)">👁️</span>
+                        <span class="password-toggle" onclick="togglePassword('editProfilePasswordConfirm', this)"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
                     </div>
                 </div>
             </div>
@@ -547,7 +547,7 @@
 
             <div class="modal-buttons" style="margin-top: 20px;">
                 <button type="button" class="modal-btn modal-btn-cancel" onclick="hideEditProfileModal()">Cancel</button>
-                <button type="button" class="modal-btn modal-btn-launch" onclick="saveProfile()">💾 Save Changes</button>
+                <button type="button" class="modal-btn modal-btn-launch icon-inline" onclick="saveProfile()"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Save Changes</button>
             </div>
         </div>
     </div>
@@ -556,12 +556,12 @@
     <div class="modal-overlay" id="adminModal">
         <div class="modal-content modal-lg" style="max-width: 900px;">
             <button class="modal-close" onclick="hideAdminModal()">&times;</button>
-            <h2 class="form-title">🛡️ Admin OS Approvals</h2>
+            <h2 class="form-title icon-inline"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>Admin OS Approvals</h2>
             <p class="form-subtitle">Manage Web OS projects in the community.</p>
 
             <div class="admin-tabs">
-                <button class="admin-tab active" onclick="switchAdminTab('pending', this)">⏳ Pending Approval</button>
-                <button class="admin-tab" onclick="switchAdminTab('all', this)">📋 All Projects</button>
+                <button class="admin-tab active icon-inline" onclick="switchAdminTab('pending', this)"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Pending Approval</button>
+                <button class="admin-tab icon-inline" onclick="switchAdminTab('all', this)"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All Projects</button>
             </div>
 
             <div id="adminTabPending" class="admin-tab-content">
@@ -579,7 +579,7 @@
                     </table>
                     <div id="adminNoPending"
                         style="display:none; text-align:center; padding:30px; color:var(--text-muted);">
-                        <p style="font-size:32px; margin-bottom:8px;">🎉</p>
+                        <p style="margin-bottom:8px;"><svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></p>
                         <p>No projects pending approval!</p>
                     </div>
                 </div>
@@ -587,13 +587,13 @@
 
             <div id="adminTabAll" class="admin-tab-content" style="display:none;">
                 <div style="margin-bottom:10px; display:flex; gap:8px; align-items:center;">
-                    <input type="text" id="adminSearchInput" placeholder="🔍 Search projects..." oninput="filterAdminList()"
+                    <input type="text" id="adminSearchInput" placeholder="Search projects..." oninput="filterAdminList()"
                         style="flex:1; padding:8px 14px; border:2px solid var(--input-border); border-radius:10px; background:var(--input-bg); color:var(--text); font-size:13px; outline:none;">
                     <select id="adminStatusFilter" onchange="filterAdminList()"
                         style="padding:8px 14px; border:2px solid var(--input-border); border-radius:10px; background:var(--input-bg); color:var(--text); font-size:13px; outline:none; cursor:pointer;">
                         <option value="all">All Status</option>
-                        <option value="approved">✅ Approved</option>
-                        <option value="pending">⏳ Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending</option>
                     </select>
                 </div>
                 <div class="admin-table-container">
@@ -610,7 +610,7 @@
                     </table>
                     <div id="adminNoAll"
                         style="display:none; text-align:center; padding:30px; color:var(--text-muted);">
-                        <p style="font-size:32px; margin-bottom:8px;">📭</p>
+                        <p style="margin-bottom:8px;"><svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h5l2 3h4l2-3h5"/><path d="M5 12 3 5h18l-2 7"/><path d="M3 12v6a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-6"/></svg></p>
                         <p>No projects found.</p>
                     </div>
                 </div>
@@ -626,7 +626,7 @@
     <div class="modal-overlay" id="editProjectModal">
         <div class="modal-content modal-form" style="max-width:650px;">
             <button class="modal-close" onclick="hideEditModal()">&times;</button>
-            <h2 class="form-title">✏️ Edit Project</h2>
+            <h2 class="form-title icon-inline"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L17 3z"/></svg>Edit Project</h2>
             <p class="form-subtitle" id="editProjectId" style="display:none;"></p>
 
             <div class="form-grid">
@@ -711,15 +711,15 @@
                 <div class="form-group">
                     <label>Approval Status</label>
                     <select id="editApprovalStatus">
-                        <option value="approved">✅ Approved</option>
-                        <option value="pending">⏳ Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending</option>
                     </select>
                 </div>
                 <div class="form-group form-full">
                     <label>Featured</label>
                     <select id="editFeatured">
                         <option value="false">Not Featured</option>
-                        <option value="true">⭐ Featured</option>
+                        <option value="true">Featured</option>
                     </select>
                 </div>
                 <div class="form-group form-full">
@@ -732,7 +732,7 @@
 
             <div class="modal-buttons" style="margin-top:20px;">
                 <button type="button" class="modal-btn modal-btn-cancel" onclick="hideEditModal()">Cancel</button>
-                <button type="button" class="modal-btn modal-btn-launch" onclick="saveEditProject()">💾 Save Changes</button>
+                <button type="button" class="modal-btn modal-btn-launch icon-inline" onclick="saveEditProject()"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Save Changes</button>
             </div>
         </div>
     </div>

@@ -6,26 +6,26 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ne6NfWe5qXIHBmotY7MZ1w_axdrUdwJ';
 function initSupabase() {
     if (typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
         window.supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        console.log('✅ Supabase initialized (custom auth mode)');
+        console.log('Supabase initialized (custom auth mode)');
         
         // Check if user is already logged in from localStorage
         const savedUser = localStorage.getItem('webos_user');
         if (savedUser) {
             try {
                 window.currentUser = JSON.parse(savedUser);
-                console.log('👤 Restored user session:', window.currentUser.username);
+                console.log('Restored user session:', window.currentUser.username);
             } catch (e) {
                 localStorage.removeItem('webos_user');
                 window.currentUser = null;
             }
         } else {
             window.currentUser = null;
-            console.log('👤 No saved session');
+            console.log('No saved session');
         }
         
         return true;
     }
-    console.warn('⚠️ Supabase global not found');
+    console.warn('Supabase global not found');
     return false;
 }
 
@@ -61,7 +61,7 @@ function waitAndInit() {
     if (typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
         initSupabase();
     } else {
-        console.log('⏳ Waiting for Supabase library to load...');
+        console.log('Waiting for Supabase library to load...');
         setTimeout(waitAndInit, 100);
     }
 }

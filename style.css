@@ -185,6 +185,7 @@ body {
     background: linear-gradient(135deg, #00c6ff, #0078ff);
     display: flex; align-items: center; justify-content: center;
     font-size: 44px;
+    color: #fff;
     box-shadow: 0 10px 30px rgba(0,120,255,0.35);
     border: 1px solid rgba(255,255,255,0.25);
 }
@@ -505,6 +506,12 @@ body.light .hero-subtitle {
     color: #555;
     transition: color 0.15s ease;
     user-select: none;
+    display: inline-flex;
+}
+
+.stars .star .icon {
+    width: 16px;
+    height: 16px;
 }
 
 .stars .star.active {
@@ -513,6 +520,11 @@ body.light .hero-subtitle {
 
 .stars .star.hover {
     color: #f7dc6f;
+}
+
+.stars .star.active .icon,
+.stars .star.hover .icon {
+    fill: currentColor;
 }
 
 .rating-count {
@@ -1128,6 +1140,12 @@ body.light .hero-subtitle {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.preview-label .icon {
+    margin-right: 6px;
 }
 
 .modal-preview {
@@ -1851,6 +1869,9 @@ body.light .webcoin-balance {
     color: #f1c40f;
     font-weight: 700;
     margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
 /* Leaderboard rows */
@@ -1912,3 +1933,68 @@ body.light .webcoin-balance {
         padding: 8px;
     }
 }
+/* === Icon system (replaces emoji) === */
+.icon {
+    width: 1em;
+    height: 1em;
+    display: inline-block;
+    vertical-align: -0.15em;
+    flex-shrink: 0;
+}
+
+.icon-sm { width: 14px; height: 14px; }
+.icon-md { width: 18px; height: 18px; }
+.icon-lg { width: 24px; height: 24px; }
+.icon-xl { width: 40px; height: 40px; }
+
+.icon-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Live/status dot used instead of a colored emoji circle */
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    background: #e74c3c;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+}
+
+.status-dot.warning {
+    background: #f1c40f;
+    box-shadow: 0 0 0 3px rgba(241, 196, 15, 0.2);
+}
+
+/* Rank badges for leaderboard (replaces medal emoji) */
+.rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 800;
+    margin-right: 8px;
+    flex-shrink: 0;
+    background: var(--card-border);
+    color: var(--text-secondary);
+}
+
+.rank-badge.rank-1 { background: #f1c40f; color: #4a3800; }
+.rank-badge.rank-2 { background: #c0c6cc; color: #33383d; }
+.rank-badge.rank-3 { background: #cd8a4f; color: #3b2409; }
+
+.status-icon-success { color: #27ae60; }
+.status-icon-error { color: #e74c3c; }
+.status-icon-processing { color: #3498db; }
